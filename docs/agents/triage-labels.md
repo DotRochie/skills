@@ -13,3 +13,11 @@ The skills speak in terms of five canonical triage roles. This file maps those r
 When a skill mentions a role (e.g. "apply the AFK-ready triage label"), use the corresponding label string from this table.
 
 Judge every issue against [`SCOPE.md`](../../SCOPE.md) before picking a state. Rejections close as "not planned".
+
+## Extra labels
+
+| Label  | Meaning                                                |
+| ------ | ------------------------------------------------------ |
+| `done` | Work is finished; apply when closing as completed      |
+
+`done` is an addition in this repo, not a triage role. When applying it, remove the issue's triage role label.
