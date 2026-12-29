@@ -56,7 +56,7 @@ No. GitHub, GitLab and local markdown under `.scratch/` all ship as ready-made t
 
 **Do I need to re-run it after updating the skills?**
 
-The direct answer after v1.1 was yes. The skill's own closing message is softer. It tells you to re-run only to switch trackers or start over. Both are defensible. The seed templates change between versions, so a `docs/agents/issue-tracker.md` from an older release can go out of date against the skills that now read it. If a downstream skill does something different from what the docs describe, re-run setup. It is cheap.
+The direct answer after v1.1 was yes. The skill's own closing message is softer. It tells you to re-run only to switch trackers or start over. Both are defensible. The seed templates change between versions, so a `docs/agents/issue-tracker.md` from an older release can go out of date against the skills that now read it. The latest case is [implement](https://aihero.dev/skills-implement) and [implement-spec](https://aihero.dev/skills-implement-spec), which keep Implementation notes on each ticket and then close it: an older local markdown file says neither how to close a ticket nor where the notes go, and the older GitHub and GitLab files don't say how to edit a comment. If a downstream skill does something different from what the docs describe, re-run setup, or copy the missing lines across by hand. Both are cheap.
 
 **It wrote to `CLAUDE.md`, but I'm on Codex.**
 

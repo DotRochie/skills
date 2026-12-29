@@ -47,3 +47,8 @@ Single-context: `GLOSSARY.md` at the root, ADRs in `.agents/adr/`. See `docs/age
 ### Fork edits
 
 This fork's additions to an upstream `SKILL.md` sit between `<!-- fork -->` and `<!-- /fork -->`, so `grep -rn "fork -->" skills` finds them when upstream changes come in. Prefer one self-contained block over edits scattered through upstream lines.
+
+Text that `/setup-matt-pocock-skills` copies into users' repos carries no markers. The fork's lines there are listed here instead, so keep this list current:
+
+- `issue-tracker-local.md`: the **Close** and Implementation notes lines
+- `issue-tracker-github.md` and `issue-tracker-gitlab.md`: the **Edit a comment** line
