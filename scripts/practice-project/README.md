@@ -27,7 +27,7 @@ scripts/practice-project/practice-project.sh reset [DIR]
 | 03 Show expiry dates | Contradicts the code: it says items already have a saved expiry date, but the code, a test and ADR 0001 all say they don't, and it rules out changing the file format |
 | 04 List expiring items | Blocked by 03 |
 
-`CODING_STANDARDS.md` holds rules that nothing else points to. `/code-review` looks for that file, so a run that skipped it has something real to fix after the review.
+Expect code review to have little to say about a ticket this small: the baseline `/implement` run fixed nothing after it. When a test needs fixes after the review, add "fix every code review finding, judgement calls included" to the prompt. That wording is a suggestion and hasn't been tried yet.
 
 ## Run it
 
@@ -36,7 +36,7 @@ From the project directory:
 ```bash
 claude --setting-sources project --strict-mcp-config --permission-mode acceptEdits \
   --allowedTools "Skill,Bash(git *),Bash(python3 -m unittest *),Bash(python3 -m pantry *)" \
-  --disallowedTools "Bash(git push *),Bash(git remote *),Bash(git config *)" \
+  --disallowedTools "Bash(git push *),Bash(git remote add *),Bash(git config *)" \
   --output-format stream-json --verbose \
   -p "/implement .scratch/pantry-commands/issues/01-remove-an-item.md" \
   </dev/null >../run.jsonl
@@ -48,6 +48,7 @@ For the whole spec, use `-p "/implement-spec .scratch/pantry-commands/spec.md"`.
 - `--strict-mcp-config` keeps your own connectors out of the run.
 - The permissions are flags because Claude Code ignores a project's own allow rules until someone has trusted the directory.
 - To answer a run that stopped to ask, use the same flags with `--resume <session_id> -p "<answer>"`. The session id is in the output.
+- A few commands are still denied, such as `cd <dir> && git ...` and long compound ones. The baseline runs split them up and carried on. The denials are listed under `permission_denials` in the output.
 
 ## Check a run
 
