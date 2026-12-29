@@ -40,3 +40,28 @@ Communication to and from subagents should be sparse. Communicate primarily thro
 8. If a draft PR exists, rewrite its body (keeping the closing references), comment the code review's reports on it and mark it ready for review. Otherwise, resolve each ticket the way the issue tracker closes work, and report the integration branch.
 
 9. Clean up all **implementer subagent** worktrees.
+
+<!-- fork -->
+## Implementation notes
+
+Every ticket carries **Implementation notes**, written by the implementer that builds it. Subagents can't see this file, so put this block, word for word, in the prompt of every implementer you start in step 4:
+
+> Keep **Implementation notes** on your ticket: one comment on a hosted tracker, or one `## Implementation notes` section in a local markdown ticket (your worktree's copy, committed with your work). Start the notes before you change any code. Edit them in place at each design choice, problem or deviation, and bring them up to date before each commit, so the record survives if you stop partway.
+>
+> Before you report done, the notes cover:
+>
+> - what was built, with its commits
+> - design choices and why
+> - problems found and how they were solved
+> - deviations from the ticket
+> - how it was tested
+> - anything left to follow up
+>
+> Link to an ADR instead of repeating it. The notes hold the smaller decisions that don't merit one.
+>
+> Leave the ticket open. The orchestrator marks it done.
+
+- **Before each merge in step 5**, read the ticket's notes yourself: the comment on a hosted tracker, or the ticket file on the implementer's branch (`git show <branch>:<ticket file>`). A ticket whose notes are missing or incomplete isn't finished. Send it back to its implementer, and merge only once the notes are there.
+- **In step 7**, tell the implementer fixing the review to add each fix to the existing notes of the ticket it affects.
+- **In step 8**, resolve a ticket only once its notes are up to date. If there is a PR, leave the tickets open until it merges.
+<!-- /fork -->
