@@ -46,7 +46,7 @@ Communication to and from subagents should be sparse. Communicate primarily thro
 
 Every ticket carries **Implementation notes**, written by the implementer that builds it. Subagents can't see this file, so put this block, word for word, in the prompt of every implementer you start in step 4:
 
-> Keep **Implementation notes** on your ticket: one comment on a hosted tracker, or one `## Implementation notes` section in a local markdown ticket (your worktree's copy, committed with your work). Start the notes before you change any code. Edit them in place at each design choice, problem or deviation, and bring them up to date before each commit, so the record survives if you stop partway.
+> Keep **Implementation notes** on your ticket: one comment on a hosted tracker, or one `## Implementation notes` section in a local markdown ticket (your worktree's copy, with the first note committed as soon as you write it). Start the notes before you change any code. Edit that one comment or section, rather than adding another, at each design choice, problem or deviation, and bring it up to date before each commit, so the record survives if you stop partway.
 >
 > Before you report done, the notes cover:
 >
@@ -64,15 +64,18 @@ Every ticket carries **Implementation notes**, written by the implementer that b
 > Leave the ticket open. The orchestrator marks it done.
 
 - **Before each merge in step 5**, read the ticket's notes yourself: the comment on a hosted tracker, or the ticket file on the implementer's branch (`git show <branch>:<ticket file>`). A ticket reported done with its notes missing or incomplete isn't finished. Send it back to its implementer, and merge only once the notes are there.
-- **In step 7**, tell the implementer fixing the review to add each fix to the existing notes of the ticket it affects.
-- **In step 8**, resolve a ticket only once its notes are up to date. If there is a PR, leave the tickets open until it merges.
+- **In step 7**, tell the implementer fixing the review to add each fix to the existing notes of the ticket it affects. Give it the **Stop and report** paragraph too, to apply to each finding: it reports that one and fixes the rest.
+- **In step 8**, resolve a ticket only once its notes are up to date. They are the closing explanation, so post no other. If there is a PR, leave the tickets open until it merges, and list in the final report any the merge won't close (a local tracker, or a PR into a non-default branch).
+- **On a local tracker**, commit everything you write on a ticket or the spec to the integration branch.
 
 ## Stop and ask
 
-An implementer that stops has done its job: its report is the result. Leave its work unmerged, and keep its branch and worktree through step 9, since its notes are there.
+An implementer that stops has done its job: its report is the result. Leave its work unmerged. Its notes are on its branch, so step 9 keeps that branch and worktree until the ticket is finished or dropped.
 
-- **Ask the user**, with options, about operator actions, about deviations that change the spec's behaviour, scope or a recorded decision, and about findings that make another ticket wrong. This covers problems you find yourself, before or after an implementer starts. Ask as soon as you know.
+- **Ask the user**, with options, about operator actions, about deviations that change the spec's behaviour, scope or a recorded decision, and about findings that make another ticket wrong. This covers problems you find yourself, before or after an implementer starts. Ask as soon as you know. Record a question that isn't in the ticket's notes on the ticket, so it survives a lost session.
 - **Settle small things yourself**, such as file layout or naming. List them in the final report, along with the small choices in the implementers' notes.
-- **Only the affected ticket and the tickets it blocks wait.** Every other ticket carries on to the end: once they are all merged, run steps 7 and 8 for them, telling the reviewers which tickets are waiting so that unbuilt work isn't a finding. Leave the waiting tickets open and any PR a draft, and end the report with the open questions.
-- **Once the user answers**, record the answer on the ticket, then take it and the tickets it blocks through steps 4 to 9, reviewing the new work. A stopped ticket continues from its implementer's branch, so its notes stay in one place.
+- **Only the affected ticket and the tickets it blocks wait.** If that ticket is already being built, stop its implementer; if it is merged, leave it open. Every other ticket carries on to the end: once they are all merged, run steps 7 and 8 for them, telling the reviewers which tickets are waiting so that unbuilt work isn't a finding. Leave the waiting tickets open and any PR a draft, and end the report with the open questions.
+- **Once the user answers**, first record the answer on the ticket, and correct the spec and any other ticket it changes. Only then take the waiting tickets through steps 4 to 9, reviewing the new work.
+- **To continue a ticket whose implementer stopped or died**, start a new implementer in the same worktree, on the same branch. Tell it to continue from the notes there and to merge the integration branch in, instead of step 4's reset, which would wipe them.
+- **To drop a ticket**, close it as `wontfix`, with the reason, and remove its closing reference from any PR. Build the tickets it blocks only if they still make sense without it; otherwise ask.
 <!-- /fork -->

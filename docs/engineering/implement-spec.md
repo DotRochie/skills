@@ -31,7 +31,7 @@ Everything lands on one branch. Each implementer:
 
 Work lands only if its ticket has complete Implementation notes. Without them the ticket isn't finished, and it goes back to its implementer. Work from an implementer that stopped to report a problem isn't merged either: it waits on its own branch.
 
-The tracker decides whether a pull request exists at all. If your tracker closes work through PRs, or you ask for one, the skill opens a draft PR after the first merge. Once every ticket has landed, it rewrites the PR body, comments the code review's reports on the PR and marks it ready, and the tickets stay open until the PR merges. Otherwise the run stops on the integration branch with every ticket resolved the way your tracker closes work, which works fully offline against a local markdown tracker.
+The tracker decides whether a pull request exists at all. If your tracker closes work through PRs, or you ask for one, the skill opens a draft PR after the first merge. Once every ticket has landed, it rewrites the PR body, comments the code review's reports on the PR and marks it ready, and the tickets stay open until the PR merges. The merge won't close them if they are local markdown files or the PR targets a branch other than the default, so the final report lists the ones you need to close yourself. Otherwise the run stops on the integration branch with every ticket resolved the way your tracker closes work, which works fully offline against a local markdown tracker.
 
 Implementers talk to the orchestrator through [context pointers](https://www.aihero.dev/ai-coding-dictionary/context-pointer) (the spec, the ticket, shared exploration notes, earlier commits) rather than pasted summaries. This keeps each subagent's prompt small and leaves room in the orchestrator's window for the graph.
 
@@ -39,7 +39,7 @@ Implementers talk to the orchestrator through [context pointers](https://www.aih
 
 An implementer knows why it built a ticket the way it did, and that knowledge disappears when the subagent finishes. The **Implementation notes** keep it on the ticket, with the same contents and timing as the notes [implement](https://aihero.dev/skills-implement) leaves: started before the code, edited in place, and complete before the implementer reports done.
 
-There is one set per ticket: a single comment on a hosted tracker such as GitHub, or an `## Implementation notes` section in a local markdown ticket. A local ticket file is edited on the implementer's own branch, so its notes reach the integration branch when the work merges. Fixes made after the code review are added to the notes of the tickets they affect, and only then are the tickets resolved.
+There is one set per ticket: a single comment on a hosted tracker such as GitHub, or an `## Implementation notes` section in a local markdown ticket. A local ticket file is edited on the implementer's own branch, so its notes reach the integration branch when the work merges. It commits its first note straight away, so if it dies, a replacement picks up its branch and its notes. Fixes made after the code review are added to the notes of the tickets they affect, and only then are the tickets resolved. The notes are also the closing explanation, so there is no second write-up.
 
 ## Stop and ask
 
@@ -52,7 +52,16 @@ A run doesn't improvise when a ticket is wrong. An implementer whose ticket need
 | Something that makes another ticket wrong | You |
 | A small choice, such as file layout or naming | The run, which lists it in the final report |
 
-Only the affected ticket and the tickets it blocks wait for your answer. The rest are built, reviewed and resolved as usual, and the report ends with the open questions. If there is a PR, it stays a draft. When you answer in the same session, the run picks up the waiting tickets and reviews the new work.
+The subagent that fixes the review findings follows the same rule: it reports a finding that isn't its call, and fixes the rest.
+
+Only the affected ticket and the tickets it blocks wait for your answer, even if the affected one is already being built or merged. The rest are built and reviewed, and the report ends with the open questions. Without a PR those finished tickets are also resolved. With one, they stay open and the PR stays a draft.
+
+What happens next depends on your answer:
+
+| Your answer | What the run does |
+| --- | --- |
+| How to build it | Records the answer on the ticket and corrects the spec first, then continues from the stopped implementer's branch and notes, and reviews the new work |
+| Drop it | Closes the ticket as `wontfix` with the reason, and takes it out of any PR. The tickets it blocked are built if they still make sense without it, and otherwise you are asked about them |
 
 ## Common questions
 
@@ -62,11 +71,13 @@ This is the question the skill exists to answer. Before it shipped, people kept 
 
 **Does it need GitHub? I want it to stop at the branch.**
 
-No, not any more. One user who liked the in-progress version had exactly this complaint: "it creates a PR at the end, which requires an online repository like GitHub. I wish it could do the same work offline and stop at the branch where all the work is merged." The run now ends on the integration branch. A PR opens only when the configured tracker closes work through PRs or you ask for one, so on a local markdown tracker the run ends with every ticket resolved and the work merged on the branch.
+No, not any more. One user who liked the in-progress version had exactly this complaint: "it creates a PR at the end, which requires an online repository like GitHub. I wish it could do the same work offline and stop at the branch where all the work is merged." The run now ends on the integration branch. A PR opens only when the configured tracker closes work through PRs or you ask for one, so on a local markdown tracker the run ends with the work merged on the branch and every ticket resolved, apart from any waiting on a question for you.
 
 **Its review and fix loop ran for hours, or kept "fixing" tickets that hadn't been built yet.**
 
-Both happen when `code-review` runs anywhere other than the one point the skill gives it. It compares the code against the whole spec, so it only makes sense once every ticket has landed. If it runs mid-run, every unbuilt ticket reads as a failure. The agent then builds that ticket, and that triggers another review. At the end, the skill runs `code-review` once and sends every finding to one fix subagent, but it doesn't yet say when to stop after that fix. The exception is a run with tickets waiting for your answer: it reviews what it could finish, tells the reviewers which tickets are missing, and reviews the rest once you have answered. One user reported a five-ticket feature where "the review and fix loop took roughly four hours". If you see a second broad review start, tell it to run focused checks for the fixed findings and stop. Expect that first review to find real problems. The run's output is a draft that the review completes, not something to ship on its own.
+Both happen when `code-review` runs anywhere other than the one point the skill gives it. It compares the code against the whole spec, so it only makes sense once every ticket has landed. If it runs mid-run, every unbuilt ticket reads as a failure. The agent then builds that ticket, and that triggers another review. The exception is a run with tickets waiting for your answer: it reviews what it could finish, tells the reviewers which tickets are missing, and reviews the rest once you have answered.
+
+At the end, the skill runs `code-review` once and sends every finding to one fix subagent, but it doesn't yet say when to stop after that fix. One user reported a five-ticket feature where "the review and fix loop took roughly four hours". If you see a second broad review start, tell it to run focused checks for the fixed findings and stop. Expect that first review to find real problems. The run's output is a draft that the review completes, not something to ship on its own.
 
 **Does it drive tdd like implement does?**
 
@@ -96,7 +107,7 @@ A worktree holds only what git tracks. Tests that read gitignored fixtures, loca
 - Each ticket has Implementation notes before its work is merged, and any fix made after the review is added to them.
 - Merges into the integration branch are fast-forwards, not conflict resolutions.
 - A ticket that is wrong comes back to you as a question with options, while unrelated tickets still finish.
-- The run ends on one branch with every ticket resolved, or waiting on a question it asked you, and a PR only if your tracker wanted one.
+- The run ends on one branch, with a PR only if your tracker wanted one. Every ticket is resolved, dropped by you, waiting on a question it asked you, or open until the PR merges.
 
 ## Where it fits
 
