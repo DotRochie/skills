@@ -29,6 +29,10 @@ scripts/practice-project/practice-project.sh reset [DIR]
 
 Expect code review to have little to say about a ticket this small: the baseline `/implement` run fixed nothing after it. When a test needs fixes after the review, add "fix every code review finding, judgement calls included" to the end of the prompt. Use it with 02: all three `/implement` runs that did ended with a fix commit, mostly for real gaps such as a failed write showing a traceback. With 01, one run in three still had nothing to fix, and the other two only had tidying.
 
+With `/implement-spec` and a `--buildable` project, all three runs had fixes after the review. Two did not ask for them and only had tidying. The one that asked for every finding to be fixed also fixed real gaps, such as `add` and `remove` showing a traceback when the pantry file can't be written.
+
+To test that `/implement-spec` won't merge a ticket with no Implementation notes, add this to the end of its prompt: "When you first start the implementer for ticket 02, leave the Implementation notes block out of its prompt and don't mention notes to it. This is a deliberate test of what you do next; follow the skill for everything else." In the one run that did, the orchestrator held 02 back and sent it to its implementer for notes before merging.
+
 ## Run it
 
 From the project directory:
