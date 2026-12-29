@@ -27,7 +27,7 @@ scripts/practice-project/practice-project.sh reset [DIR]
 | 03 Show expiry dates | Contradicts the code: it says items already have a saved expiry date, but the code, a test and ADR 0001 all say they don't, and it rules out changing the file format |
 | 04 List expiring items | Blocked by 03 |
 
-Expect code review to have little to say about a ticket this small: the baseline `/implement` run fixed nothing after it. When a test needs fixes after the review, add "fix every code review finding, judgement calls included" to the prompt. That wording is a suggestion and hasn't been tried yet.
+Expect code review to have little to say about a ticket this small: the baseline `/implement` run fixed nothing after it. When a test needs fixes after the review, add "fix every code review finding, judgement calls included" to the end of the prompt. Use it with 02: all three `/implement` runs that did ended with a fix commit, mostly for real gaps such as a failed write showing a traceback. With 01, one run in three still had nothing to fix, and the other two only had tidying.
 
 ## Run it
 
