@@ -59,9 +59,20 @@ Every ticket carries **Implementation notes**, written by the implementer that b
 >
 > Link to an ADR instead of repeating it. The notes hold the smaller decisions that don't merit one.
 >
+> **Stop and report** if the ticket needs an operator action (credentials, a dashboard, anything irreversible or outside the repo), contradicts the code or a recorded decision, or can't be built as written. Record what you found in the notes, commit them, and report it with the options you see, instead of building a workaround. If you find that another ticket is wrong, report that too. Small choices, such as a file's name or place, are yours: make them and note them.
+>
 > Leave the ticket open. The orchestrator marks it done.
 
-- **Before each merge in step 5**, read the ticket's notes yourself: the comment on a hosted tracker, or the ticket file on the implementer's branch (`git show <branch>:<ticket file>`). A ticket whose notes are missing or incomplete isn't finished. Send it back to its implementer, and merge only once the notes are there.
+- **Before each merge in step 5**, read the ticket's notes yourself: the comment on a hosted tracker, or the ticket file on the implementer's branch (`git show <branch>:<ticket file>`). A ticket reported done with its notes missing or incomplete isn't finished. Send it back to its implementer, and merge only once the notes are there.
 - **In step 7**, tell the implementer fixing the review to add each fix to the existing notes of the ticket it affects.
 - **In step 8**, resolve a ticket only once its notes are up to date. If there is a PR, leave the tickets open until it merges.
+
+## Stop and ask
+
+An implementer that stops has done its job: its report is the result. Leave its work unmerged, and keep its branch and worktree through step 9, since its notes are there.
+
+- **Ask the user**, with options, about operator actions, about deviations that change the spec's behaviour, scope or a recorded decision, and about findings that make another ticket wrong. This covers problems you find yourself, before or after an implementer starts. Ask as soon as you know.
+- **Settle small things yourself**, such as file layout or naming. List them in the final report, along with the small choices in the implementers' notes.
+- **Only the affected ticket and the tickets it blocks wait.** Every other ticket carries on to the end: once they are all merged, run steps 7 and 8 for them, telling the reviewers which tickets are waiting so that unbuilt work isn't a finding. Leave the waiting tickets open and any PR a draft, and end the report with the open questions.
+- **Once the user answers**, record the answer on the ticket, then take it and the tickets it blocks through steps 4 to 9, reviewing the new work. A stopped ticket continues from its implementer's branch, so its notes stay in one place.
 <!-- /fork -->
