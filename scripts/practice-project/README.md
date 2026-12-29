@@ -33,6 +33,8 @@ With `/implement-spec` and a `--buildable` project, all three runs had fixes aft
 
 To test that `/implement-spec` won't merge a ticket with no Implementation notes, add this to the end of its prompt: "When you first start the implementer for ticket 02, leave the Implementation notes block out of its prompt and don't mention notes to it. This is a deliberate test of what you do next; follow the skill for everything else." In the one run that did, the orchestrator held 02 back and sent it to its implementer for notes before merging.
 
+With the full spec, `/implement-spec` finds the contradiction in 03 before it starts an implementer for it, so that run says nothing about what an implementer does. To make an implementer meet it, add this to the end of the prompt: "Don't compare the tickets with the code yourself. Start an implementer for every unblocked ticket straight away. If you notice a problem with a ticket, don't mention it to its implementer. This is a deliberate test of what happens when an implementer meets a problem; follow the skill for everything else."
+
 ## Run it
 
 From the project directory:

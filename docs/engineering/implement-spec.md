@@ -29,9 +29,9 @@ Everything lands on one branch. Each implementer:
 2. builds its ticket with [tdd](https://aihero.dev/skills-tdd), red-green one slice at a time,
 3. merges the integration branch tip into its own branch before reporting done, so landing it is a fast-forward.
 
-Work lands only if its ticket has complete Implementation notes. Without them the ticket isn't finished, and it goes back to its implementer.
+Work lands only if its ticket has complete Implementation notes. Without them the ticket isn't finished, and it goes back to its implementer. Work from an implementer that stopped to report a problem isn't merged either: it waits on its own branch.
 
-The tracker decides whether a pull request exists at all. If your tracker closes work through PRs, or you ask for one, the skill opens a draft PR after the first merge. At the end it rewrites the PR body, comments the code review's reports on the PR and marks it ready, and the tickets stay open until the PR merges. Otherwise the run stops on the integration branch with every ticket resolved the way your tracker closes work, which works fully offline against a local markdown tracker.
+The tracker decides whether a pull request exists at all. If your tracker closes work through PRs, or you ask for one, the skill opens a draft PR after the first merge. Once every ticket has landed, it rewrites the PR body, comments the code review's reports on the PR and marks it ready, and the tickets stay open until the PR merges. Otherwise the run stops on the integration branch with every ticket resolved the way your tracker closes work, which works fully offline against a local markdown tracker.
 
 Implementers talk to the orchestrator through [context pointers](https://www.aihero.dev/ai-coding-dictionary/context-pointer) (the spec, the ticket, shared exploration notes, earlier commits) rather than pasted summaries. This keeps each subagent's prompt small and leaves room in the orchestrator's window for the graph.
 
@@ -40,6 +40,19 @@ Implementers talk to the orchestrator through [context pointers](https://www.aih
 An implementer knows why it built a ticket the way it did, and that knowledge disappears when the subagent finishes. The **Implementation notes** keep it on the ticket, with the same contents and timing as the notes [implement](https://aihero.dev/skills-implement) leaves: started before the code, edited in place, and complete before the implementer reports done.
 
 There is one set per ticket: a single comment on a hosted tracker such as GitHub, or an `## Implementation notes` section in a local markdown ticket. A local ticket file is edited on the implementer's own branch, so its notes reach the integration branch when the work merges. Fixes made after the code review are added to the notes of the tickets they affect, and only then are the tickets resolved.
+
+## Stop and ask
+
+A run doesn't improvise when a ticket is wrong. An implementer whose ticket needs an operator action, contradicts the code or can't be built as written stops, puts what it found in the notes, and reports it with options. The orchestrator then decides whose call it is:
+
+| What was found | Who decides |
+| --- | --- |
+| An operator action: credentials, a dashboard, anything irreversible or outside the repo | You |
+| A deviation that changes the spec's behaviour, its scope or a recorded decision | You |
+| Something that makes another ticket wrong | You |
+| A small choice, such as file layout or naming | The run, which lists it in the final report |
+
+Only the affected ticket and the tickets it blocks wait for your answer. The rest are built, reviewed and resolved as usual, and the report ends with the open questions. If there is a PR, it stays a draft. When you answer in the same session, the run picks up the waiting tickets and reviews the new work.
 
 ## Common questions
 
@@ -53,7 +66,7 @@ No, not any more. One user who liked the in-progress version had exactly this co
 
 **Its review and fix loop ran for hours, or kept "fixing" tickets that hadn't been built yet.**
 
-Both happen when `code-review` runs anywhere other than the one point the skill gives it. It compares the code against the whole spec, so it only makes sense once every ticket has landed. If it runs mid-run, every unbuilt ticket reads as a failure. The agent then builds that ticket, and that triggers another review. At the end, the skill runs `code-review` once and sends every finding to one fix subagent, but it doesn't yet say when to stop after that fix. One user reported a five-ticket feature where "the review and fix loop took roughly four hours". If you see a second broad review start, tell it to run focused checks for the fixed findings and stop. Expect that first review to find real problems. The run's output is a draft that the review completes, not something to ship on its own.
+Both happen when `code-review` runs anywhere other than the one point the skill gives it. It compares the code against the whole spec, so it only makes sense once every ticket has landed. If it runs mid-run, every unbuilt ticket reads as a failure. The agent then builds that ticket, and that triggers another review. At the end, the skill runs `code-review` once and sends every finding to one fix subagent, but it doesn't yet say when to stop after that fix. The exception is a run with tickets waiting for your answer: it reviews what it could finish, tells the reviewers which tickets are missing, and reviews the rest once you have answered. One user reported a five-ticket feature where "the review and fix loop took roughly four hours". If you see a second broad review start, tell it to run focused checks for the fixed findings and stop. Expect that first review to find real problems. The run's output is a draft that the review completes, not something to ship on its own.
 
 **Does it drive tdd like implement does?**
 
@@ -82,7 +95,8 @@ A worktree holds only what git tracks. Tests that read gitignored fixtures, loca
 - Every ticket's trace shows `tdd` running, with a failing test before the code.
 - Each ticket has Implementation notes before its work is merged, and any fix made after the review is added to them.
 - Merges into the integration branch are fast-forwards, not conflict resolutions.
-- The run ends on one branch with every ticket resolved, and a PR only if your tracker wanted one.
+- A ticket that is wrong comes back to you as a question with options, while unrelated tickets still finish.
+- The run ends on one branch with every ticket resolved, or waiting on a question it asked you, and a PR only if your tracker wanted one.
 
 ## Where it fits
 
