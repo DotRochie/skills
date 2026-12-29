@@ -38,9 +38,9 @@ A run has seven steps, in order:
 4. Typecheck often, run single test files as it goes.
 5. Run the full test suite once, at the end, and commit to the current branch.
 6. Run [code-review](https://aihero.dev/skills-code-review), and commit any fixes on top.
-7. Add those fixes to the notes and mark the ticket done.
+7. Add those fixes to the notes and mark the ticket done, committing both if the tickets are local markdown files.
 
-Work with no ticket behind it, such as a plan agreed in the conversation, skips the notes and has nothing to close.
+If you point it at several tickets, each gets its own notes. A spec that was never split into tickets counts as the ticket itself. Work with neither behind it, such as a plan agreed in the conversation, skips the notes and has nothing to close.
 
 One run covers one ticket. The tickets [to-tickets](https://aihero.dev/skills-to-tickets) produces are tracer-bullet vertical slices sized to fit a single fresh [context window](https://www.aihero.dev/ai-coding-dictionary/context-window), so the intended rhythm is: clear context, implement one ticket, commit, clear again. Each run needs only its ticket and the spec, so you can discard the previous ticket's context.
 
@@ -48,7 +48,7 @@ One run covers one ticket. The tickets [to-tickets](https://aihero.dev/skills-to
 
 The agent that builds a ticket knows why it was built that way, and that knowledge disappears with its context. The **Implementation notes** keep it on the ticket: what was built and in which commits, the design choices and why, problems and how they were solved, deviations from the ticket, how it was tested, and what is left to follow up.
 
-There is one set per ticket, edited in place: a single comment on a hosted tracker such as GitHub, or an `## Implementation notes` section in a local markdown ticket. The notes start before the code does, so a run that dies partway still leaves a record. A decision big enough for an ADR stays in the ADR, and the notes link to it.
+There is one set per ticket, edited in place: a single comment on a hosted tracker such as GitHub, or an `## Implementation notes` section in a local markdown ticket. On a hosted tracker the notes are also the closing explanation, so you won't find a second write-up below them. They start before the code does, so a run that dies partway still leaves a record. A decision big enough for an ADR stays in the ADR, and the notes link to it.
 
 ## Pre-agreed seams
 
@@ -60,7 +60,7 @@ The "pre-agreed" part matters, and it is also the skill's weakest point. Nothing
 
 **It finished, but my ticket is still open.**
 
-Look for a pull request first. When there is one, the ticket is meant to stay open until the PR merges. Without one, `implement` marks the ticket done as its last step, the way `docs/agents/issue-tracker.md` says your tracker closes work.
+Look for a pull request first. When there is one, the ticket is meant to stay open until the PR merges. A merge only closes it for you on a hosted tracker, into the default branch. For a local markdown ticket, or a PR into another branch, closing it is up to you, and the run's report should say so. Without a PR, `implement` marks the ticket done as its last step, the way `docs/agents/issue-tracker.md` says your tracker closes work.
 
 If that file doesn't say how, the run can finish and leave the ticket alone. Local markdown trackers set up by an older version are in that position. Re-run [setup-matt-pocock-skills](https://aihero.dev/skills-setup-matt-pocock-skills), or add the line yourself: "**Close**: set the issue's `Status:` line to `resolved`, replacing its triage role". This matters most on a dependency chain, because a ticket is only unblocked once its blockers are closed.
 
