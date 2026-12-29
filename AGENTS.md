@@ -36,6 +36,10 @@ GitHub Issues in `DotRochie/skills`. Never file into the upstream `mattpocock/sk
 
 Canonical names, unchanged, plus `done`. See `docs/agents/triage-labels.md`. Issues are judged against [`SCOPE.md`](./SCOPE.md).
 
+### Practice project
+
+To try a change to `/implement` or `/implement-spec` in a real run, use the throwaway repo built by `scripts/practice-project/`. See [its README](./scripts/practice-project/README.md).
+
 ### Domain docs
 
 Single-context: `GLOSSARY.md` at the root, ADRs in `.agents/adr/`. See `docs/agents/domain.md`.

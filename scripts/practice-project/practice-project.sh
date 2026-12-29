@@ -80,7 +80,6 @@ create() {
   mkdir -p "$project"
   cp -R "$HERE/template/." "$project"
   copy_skills "$project/.claude/skills"
-  cp "$HERE/settings.json" "$project/.claude/settings.json"
   if [ "$kind" = full ]; then
     cp "$HERE"/contradiction/[0-9]*.md "$project/$FEATURE/issues/"
     cat "$HERE/contradiction/spec-section.md" >>"$project/$FEATURE/spec.md"

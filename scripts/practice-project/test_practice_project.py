@@ -77,14 +77,6 @@ class PracticeProjectTest(unittest.TestCase):
         tracker = (self.project / "docs/agents/issue-tracker.md").read_text()
         self.assertIn("# Issue tracker: Local Markdown", tracker)
 
-    def test_the_project_never_allows_pushing_or_skipping_permissions(self):
-        self.create()
-        settings = json.loads((self.project / ".claude/settings.json").read_text())
-        self.assertEqual(settings["permissions"]["defaultMode"], "acceptEdits")
-        allowed = settings["permissions"]["allow"]
-        self.assertNotIn("Bash", allowed)
-        self.assertFalse([rule for rule in allowed if "push" in rule or rule == "Bash(git *)"])
-
     def test_the_full_spec_has_a_contradicting_ticket_that_blocks_another(self):
         self.create()
         self.assertEqual(
