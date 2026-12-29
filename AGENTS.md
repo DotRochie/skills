@@ -43,3 +43,7 @@ To try a change to `/implement` or `/implement-spec` in a real run, use the thro
 ### Domain docs
 
 Single-context: `GLOSSARY.md` at the root, ADRs in `.agents/adr/`. See `docs/agents/domain.md`.
+
+### Fork edits
+
+This fork's additions to an upstream `SKILL.md` sit between `<!-- fork -->` and `<!-- /fork -->`, so `grep -rn "fork -->" skills` finds them when upstream changes come in. Prefer one self-contained block over edits scattered through upstream lines.

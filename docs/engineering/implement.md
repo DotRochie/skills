@@ -1,6 +1,6 @@
 ## What it does
 
-`implement` builds work that has already been decided. You point it at a [ticket](https://www.aihero.dev/ai-coding-dictionary/ticket), a [spec](https://www.aihero.dev/ai-coding-dictionary/spec), or the plan you just agreed in the conversation, and it writes the code, drives [tdd](https://aihero.dev/skills-tdd) at the seams, typechecks as it goes, runs [code-review](https://aihero.dev/skills-code-review) at the end, and commits to the current branch.
+`implement` builds work that has already been decided. You point it at a [ticket](https://www.aihero.dev/ai-coding-dictionary/ticket), a [spec](https://www.aihero.dev/ai-coding-dictionary/spec), or the plan you just agreed in the conversation, and it writes the code, drives [tdd](https://aihero.dev/skills-tdd) at the seams, typechecks as it goes, commits to the current branch, and runs [code-review](https://aihero.dev/skills-code-review) at the end. If the work came from a ticket, it keeps **Implementation notes** on that ticket as it goes and marks it done.
 
 It never reopens the plan. There is no interview, no clarifying round, no proposal of a different approach. Whatever was settled upstream is the input, and the skill's whole job is to turn that into a commit. That is what separates it from typing "build this" at a fresh [agent](https://www.aihero.dev/ai-coding-dictionary/agent), which often redesigns the work while it builds it.
 
@@ -26,19 +26,29 @@ The same-session case is worth naming because the skill's own first line doesn't
 
 `implement` commits to the branch you are on. It does not create one, and it does not ask. Check you are on the branch you want the work on before you start.
 
-If the tickets came from [to-tickets](https://aihero.dev/skills-to-tickets), [setup-matt-pocock-skills](https://aihero.dev/skills-setup-matt-pocock-skills) configured the tracker they live on. `code-review` reads the same configuration to find the originating spec at close-out.
+If the tickets came from [to-tickets](https://aihero.dev/skills-to-tickets), [setup-matt-pocock-skills](https://aihero.dev/skills-setup-matt-pocock-skills) configured the tracker they live on. `implement` reads that configuration to learn how your tracker closes work, and `code-review` reads it to find the originating spec.
 
 ## What one run does
 
-A run has five steps, in order:
+A run has seven steps, in order:
 
 1. Read the ticket and its spec, if it has one, and work out the seams.
-2. Before changing behaviour, drive [tdd](https://aihero.dev/skills-tdd), which agrees the seams with you, one red-green slice at a time.
-3. Typecheck often, run single test files as it goes.
-4. Run the full test suite once, at the end.
-5. Run [code-review](https://aihero.dev/skills-code-review), then commit to the current branch.
+2. Start the Implementation notes on the ticket.
+3. Before changing behaviour, drive [tdd](https://aihero.dev/skills-tdd), which agrees the seams with you, one red-green slice at a time.
+4. Typecheck often, run single test files as it goes.
+5. Run the full test suite once, at the end, and commit to the current branch.
+6. Run [code-review](https://aihero.dev/skills-code-review), and commit any fixes on top.
+7. Add those fixes to the notes and mark the ticket done.
+
+Work with no ticket behind it, such as a plan agreed in the conversation, skips the notes and has nothing to close.
 
 One run covers one ticket. The tickets [to-tickets](https://aihero.dev/skills-to-tickets) produces are tracer-bullet vertical slices sized to fit a single fresh [context window](https://www.aihero.dev/ai-coding-dictionary/context-window), so the intended rhythm is: clear context, implement one ticket, commit, clear again. Each run needs only its ticket and the spec, so you can discard the previous ticket's context.
+
+## Implementation notes
+
+The agent that builds a ticket knows why it was built that way, and that knowledge disappears with its context. The **Implementation notes** keep it on the ticket: what was built and in which commits, the design choices and why, problems and how they were solved, deviations from the ticket, how it was tested, and what is left to follow up.
+
+There is one set per ticket, edited in place: a single comment on a hosted tracker such as GitHub, or an `## Implementation notes` section in a local markdown ticket. The notes start before the code does, so a run that dies partway still leaves a record. A decision big enough for an ADR stays in the ADR, and the notes link to it.
 
 ## Pre-agreed seams
 
@@ -48,9 +58,15 @@ The "pre-agreed" part matters, and it is also the skill's weakest point. Nothing
 
 ## Common questions
 
-**It finished, but my ticket is still open and the acceptance criteria are still unchecked.**
+**It finished, but my ticket is still open.**
 
-Correct, and expected. `implement` has no completion step. It ends at the commit and never touches the work item. This is the same on GitHub Issues and on the local markdown tracker, so it is not a tracker integration problem. It also does not act on the findings `code-review` produced, and does not tick the `- [ ]` boxes on the originating issue. Close the ticket and reconcile the criteria yourself. This matters most on a dependency chain, because `to-tickets` defines the frontier as tickets whose blockers are all closed. If nothing gets closed, nothing ever becomes visibly unblocked.
+Look for a pull request first. When there is one, the ticket is meant to stay open until the PR merges. Without one, `implement` marks the ticket done as its last step, the way `docs/agents/issue-tracker.md` says your tracker closes work.
+
+If that file doesn't say how, the run can finish and leave the ticket alone. Local markdown trackers set up by an older version are in that position. Re-run [setup-matt-pocock-skills](https://aihero.dev/skills-setup-matt-pocock-skills), or add the line yourself: "**Close**: set the issue's `Status:` line to `resolved`, replacing its triage role". This matters most on a dependency chain, because a ticket is only unblocked once its blockers are closed.
+
+**Does it tick the acceptance criteria?**
+
+Often, but don't rely on it. The skill asks for the notes and for the ticket to be marked done, and says nothing about the `- [ ]` boxes. If you want them ticked every time, say so when you invoke it.
 
 **Can I point it at all my tickets at once, or run several in parallel?**
 
@@ -78,6 +94,8 @@ The agent resolved `#2` against another numbered list in context, such as a todo
 - You can see an actual `tdd` Skill tool call in the trace, not just tests appearing in the diff.
 - Typechecks and single test files run repeatedly during the run, and the full suite runs once near the end.
 - The run reaches a commit on your current branch without you prompting it to carry on.
+- The ticket has Implementation notes before the code is finished, and at the end they name the commits, including any made after the review.
+- The ticket is marked done when the run ends, or still open because a PR hasn't merged.
 - The diff is one ticket's worth of change: a vertical slice through every layer, not several tickets swept together.
 
 ## Where it fits
@@ -88,7 +106,7 @@ The agent resolved `#2` against another numbered list in context, such as a todo
 grill-with-docs → to-spec → to-tickets → implement → code-review → retro
 ```
 
-Its neighbours are [to-tickets](https://aihero.dev/skills-to-tickets), which produces the tickets it consumes and declares the blocking edges that decide their order; [tdd](https://aihero.dev/skills-tdd), which it drives internally at each seam; and [code-review](https://aihero.dev/skills-code-review), which it runs before committing. It sits downstream of the planning skills and trusts them. It does not re-validate the shape of what it was handed, so a badly-structured map or a horizontally-layered ticket gets built as written.
+Its neighbours are [to-tickets](https://aihero.dev/skills-to-tickets), which produces the tickets it consumes and declares the blocking edges that decide their order; [tdd](https://aihero.dev/skills-tdd), which it drives internally at each seam; and [code-review](https://aihero.dev/skills-code-review), which it runs once the work is committed. It sits downstream of the planning skills and trusts them. It does not re-validate the shape of what it was handed, so a badly-structured map or a horizontally-layered ticket gets built as written.
 
 That trust is why [wayfinder](https://aihero.dev/skills-wayfinder) merges onto the chain at [to-spec](https://aihero.dev/skills-to-spec) rather than looping its map straight into `implement`. Go straight to `implement` from a map only when the effort turned out small.
 

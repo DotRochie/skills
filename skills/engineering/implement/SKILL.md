@@ -15,3 +15,24 @@ Run typechecking regularly, single test files regularly, and the full test suite
 Once done, commit your work to the current branch.
 
 Then call the Skill tool with "code-review" to review all commits made in this session. Commit any fixes on top.
+
+<!-- fork -->
+## Implementation notes
+
+When the work has a ticket, keep **Implementation notes** on it: one comment on a hosted tracker, or one `## Implementation notes` section in a local markdown ticket. Start the notes before you change any code. Edit them in place at each design choice, problem or deviation, and bring them up to date before each commit, so the record survives if you stop partway.
+
+Before you report done, the notes cover:
+
+- what was built, with its commits
+- design choices and why
+- problems found and how they were solved
+- deviations from the ticket
+- how it was tested
+- anything left to follow up
+
+Link to an ADR instead of repeating it. The notes hold the smaller decisions that don't merit one.
+
+After the code review, add its fixes to the notes, then mark the ticket done the way the issue tracker closes work. If there is a PR, leave the ticket open until the PR merges.
+
+Work with no ticket behind it, such as a plan agreed in the conversation, has no notes and nothing to close.
+<!-- /fork -->
