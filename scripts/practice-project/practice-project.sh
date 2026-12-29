@@ -4,11 +4,15 @@ set -euo pipefail
 # Creates and resets the practice project: a tiny throwaway repo for trying
 # this checkout's skills in real agent runs. See README.md in this folder.
 
-HERE="$(cd "$(dirname "$0")" && pwd)"
+# An exported CDPATH would send a relative `cd` to some other directory.
+unset CDPATH
+
+HERE="$(cd "$(dirname "$(readlink -f "$0")")" && pwd)"
 SKILLS="$HERE/../../skills"
 FEATURE=".scratch/pantry-commands"
 # Written inside `.git`, so a run never sees it and a clone never carries it.
-# It holds the kind of spec, and marks a directory `reset` may delete.
+# It holds the kind of spec and the project's path, and marks a directory
+# `reset` may delete. The path keeps `reset` from deleting a copy.
 MARKER=".git/practice-project"
 
 fail() {
@@ -88,20 +92,26 @@ create() {
   cd "$project"
   configure_skills
   git init --quiet --initial-branch=main
-  echo "$kind" >"$MARKER"
+  printf '%s\n' "$kind" "$(pwd -P)" >"$MARKER"
   git config user.name "Practice Project"
   git config user.email "practice@example.invalid"
   git config commit.gpgsign false
+  # Your global gitignore may list `.claude/` or `.scratch/`.
+  git config core.excludesFile /dev/null
   git add --all
   git commit --quiet --message "Start the pantry project"
   echo "created $(pwd) ($kind spec)"
 }
 
 reset() {
-  local project="$1" kind
-  [ -f "$project/$MARKER" ] || fail "$project was not created by this script, so it will not be deleted."
+  local project="$1" kind path
+  local refusal="$project was not created by this script, so it will not be deleted."
+  [ -f "$project/$MARKER" ] || fail "$refusal"
   project="$(cd "$project" && pwd -P)"
-  kind="$(cat "$project/$MARKER")"
+  { read -r kind && IFS= read -r path; } <"$project/$MARKER" || fail "$refusal"
+  [ "$path" = "$project" ] || fail "$refusal"
+  case "$kind" in full | buildable) ;; *) fail "$refusal" ;; esac
+  if in_a_repo "$(dirname "$project")"; then fail "$project is now inside another git repo, so it could not be created again."; fi
   cd /
   rm -rf "$project"
   create "$kind" "$project"
@@ -115,8 +125,12 @@ if [ "$command" = create ] && [ "${1:-}" = --buildable ]; then
   shift
 fi
 [ $# -le 1 ] || usage
-project="${1:-${TMPDIR:-/tmp}/practice-project}"
-case "$project" in -* | "") usage ;; esac
+project="${1-${TMPDIR:-/tmp}/practice-project}"
+case "$project" in
+  -* | "") usage ;;
+  /*) ;;
+  *) project="$PWD/$project" ;;
+esac
 
 case "$command" in
   create) create "$kind" "$project" ;;

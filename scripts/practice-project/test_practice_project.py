@@ -1,6 +1,5 @@
 """Tests for practice-project.sh, run through its command line."""
 
-import json
 import os
 import shutil
 import subprocess
@@ -14,8 +13,9 @@ SCRIPT = HERE / "practice-project.sh"
 ISSUES = ".scratch/pantry-commands/issues"
 
 
-def run(*command, cwd=None):
-    return subprocess.run(command, cwd=cwd, capture_output=True, text=True)
+def run(*command, cwd=None, env=None):
+    env = {**os.environ, **(env or {})}
+    return subprocess.run(command, cwd=cwd, env=env, capture_output=True, text=True)
 
 
 class PracticeProjectTest(unittest.TestCase):
@@ -25,8 +25,8 @@ class PracticeProjectTest(unittest.TestCase):
         self.folder = Path(folder.name).resolve()
         self.project = self.folder / "project"
 
-    def script(self, *args, script=SCRIPT):
-        return run(str(script), *map(str, args))
+    def script(self, *args, script=SCRIPT, **options):
+        return run(str(script), *map(str, args), **options)
 
     def create(self, *options):
         result = self.script("create", *options, self.project)
@@ -141,6 +141,77 @@ class PracticeProjectTest(unittest.TestCase):
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("inside another git repo", result.stderr)
         self.assertFalse((self.folder / "new").exists())
+
+    def test_a_relative_directory_is_never_looked_up_in_cdpath(self):
+        elsewhere = self.folder / "elsewhere"
+        (elsewhere / "project").mkdir(parents=True)
+        (elsewhere / "project" / "precious.txt").write_text("keep me")
+        for command in ["create", "reset"]:
+            with self.subTest(command=command):
+                result = self.script(command, "project", cwd=self.folder, env={"CDPATH": str(elsewhere)})
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertEqual(os.listdir(elsewhere / "project"), ["precious.txt"])
+                self.assertEqual(self.git("rev-list", "--count", "HEAD"), "1")
+                self.assertEqual(result.stdout, f"created {self.project} (full spec)\n")
+
+    def test_reset_keeps_the_project_when_it_could_not_be_created_again(self):
+        self.create()
+        run("git", "init", cwd=self.folder)
+        (self.project / "stray.txt").write_text("keep me")
+        result = self.script("reset", self.project)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("inside another git repo", result.stderr)
+        self.assertEqual((self.project / "stray.txt").read_text(), "keep me")
+
+    def test_an_empty_directory_name_never_means_the_default_project(self):
+        default = {"TMPDIR": str(self.folder)}
+        self.assertEqual(self.script("create", env=default).returncode, 0)
+        stray = self.folder / "practice-project" / "stray.txt"
+        stray.write_text("keep me")
+        for command in ["create", "reset"]:
+            with self.subTest(command=command):
+                result = self.script(command, "", env=default)
+                self.assertEqual(result.returncode, 2)
+                self.assertIn("usage:", result.stderr)
+                self.assertTrue(stray.exists())
+
+    def test_reset_refuses_a_copy_of_a_project(self):
+        self.create()
+        copy = self.folder / "copy"
+        run("cp", "-R", str(self.project), str(copy))
+        (copy / "precious.txt").write_text("keep me")
+        result = self.script("reset", copy)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("was not created by this script", result.stderr)
+        self.assertEqual((copy / "precious.txt").read_text(), "keep me")
+
+    def test_reset_refuses_a_marker_it_does_not_understand(self):
+        self.create()
+        marker = self.project / ".git" / "practice-project"
+        for text in ["", "full\n", f"typo\n{self.project}\n"]:
+            with self.subTest(text=text):
+                marker.write_text(text)
+                result = self.script("reset", self.project)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn("was not created by this script", result.stderr)
+                self.assertEqual(marker.read_text(), text)
+
+    def test_a_global_gitignore_leaves_nothing_out_of_the_commit(self):
+        (self.folder / "ignore").write_text(".claude/\n.scratch/\n")
+        (self.folder / "gitconfig").write_text(f"[core]\n\texcludesFile = {self.folder / 'ignore'}\n")
+        env = {"GIT_CONFIG_GLOBAL": str(self.folder / "gitconfig")}
+        result = self.script("create", self.project, env=env)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        committed = self.git("ls-files").splitlines()
+        self.assertIn(".claude/skills/implement/SKILL.md", committed)
+        self.assertIn(f"{ISSUES}/01-remove-an-item.md", committed)
+
+    def test_it_runs_through_a_symlink(self):
+        link = self.folder / "link.sh"
+        link.symlink_to(SCRIPT)
+        result = self.script("create", self.project, script=link)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(self.git("rev-list", "--count", "HEAD"), "1")
 
     def test_a_wrong_command_prints_the_usage(self):
         for args in [(), ("destroy",), ("create", "--typo"), ("reset", "a", "b")]:
