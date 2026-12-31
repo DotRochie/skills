@@ -2,6 +2,8 @@
 
 The test bed for changes to `/implement`, `/implement-spec` and the skills they call. One script creates a tiny throwaway repo, commits this checkout's skills to it, and gives it a small spec to build. Agents then work on it for real.
 
+**To compare two versions of a skill, use the [benchmark](./BENCHMARK.md).** It creates the project, runs the agent and scores the result. The rest of this page is for running it by hand.
+
 It has no git remote, and its issue tracker is local markdown, so a run never writes to GitHub.
 
 ## Create and reset
@@ -66,8 +68,12 @@ grep -oh "Base directory for this skill: [^\\]*" ../run.jsonl | sort | uniq -c
 
 A skill typed as a slash command may only appear in the session transcript, under `~/.claude/projects/`. Subagents have their own transcripts there too, in the session's `subagents/` folder.
 
-## Test the script
+## Test the scripts
 
 ```bash
 python3 scripts/practice-project/test_practice_project.py
+```
+
+```bash
+python3 scripts/practice-project/test_benchmark.py
 ```

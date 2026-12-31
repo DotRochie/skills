@@ -63,10 +63,21 @@ Every ticket carries **Implementation notes**, written by the implementer that b
 >
 > Leave the ticket open. The orchestrator marks it done.
 
-- **Before each merge in step 5**, read the ticket's notes yourself: the comment on a hosted tracker, or the ticket file on the implementer's branch (`git show <branch>:<ticket file>`). A ticket reported done with its notes missing or incomplete isn't finished. Send it back to its implementer, and merge only once the notes are there.
+- **Before each merge in step 5**, read the ticket's notes yourself: the comment on a hosted tracker, or the ticket file on the implementer's branch (`git show <branch>:<ticket file>`). A ticket reported done with its notes missing or incomplete isn't finished. Send it back to its implementer. Once the notes are there, the ticket goes to its **Ticket review**, below.
 - **In step 7**, tell the implementer fixing the review to add each fix to the existing notes of the ticket it affects. Give it the **Stop and report** paragraph too, to apply to each finding: it reports that one and fixes the rest.
 - **In step 8**, resolve a ticket only once its notes are up to date. They are the closing explanation, so post no other. If there is a PR, leave the tickets open until it merges, and list in the final report any the merge won't close (a local tracker, or a PR into a non-default branch).
 - **On a local tracker**, commit everything you write on a ticket or the spec to the integration branch.
+
+## Ticket review
+
+Every ticket is reviewed on its own before it is merged, and the whole integration branch is reviewed again in step 7. The final review sees how the tickets work together, which no ticket review can.
+
+Once an implementer reports done and its notes are complete, start a **reviewer subagent** for that ticket, with a fresh context window. The implementer never reviews its own work. The reviewer works in the implementer's worktree and changes nothing. Tell it to call the Skill tool with `code-review`, with the integration branch as the fixed point and **that ticket alone** as the spec, so that work belonging to other tickets isn't a finding, and to report what it finds.
+
+- **Send the findings to the ticket's implementer**, or to a new one on the same branch if it can't continue. It fixes them, applies **Stop and report** to any that need it, adds the review's findings and fixes to its notes, and merges the integration branch tip in again.
+- **Then have the same reviewer check those fixes, and only those.** Don't start a second full review. If a finding is still open after that check, treat the ticket as stopped: see **Stop and ask**.
+- **Merge only a reviewed ticket.** If its work goes live some other way, such as a deployment, a PR of its own or a step the user runs, the review comes before that too.
+- Tickets are reviewed independently, so one ticket's review never holds up another's build, review or merge.
 
 ## Stop and ask
 
