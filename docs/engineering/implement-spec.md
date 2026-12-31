@@ -1,6 +1,6 @@
 ## What it does
 
-`implement-spec` takes a [spec](https://www.aihero.dev/ai-coding-dictionary/spec) and its [tickets](https://www.aihero.dev/ai-coding-dictionary/ticket) and lands the whole thing in one run. The orchestrating [agent](https://www.aihero.dev/ai-coding-dictionary/agent) hands each ticket to an implementer [subagent](https://www.aihero.dev/ai-coding-dictionary/subagent) working in its own git worktree, merges each finished branch into a single **integration branch**, runs [code-review](https://aihero.dev/skills-code-review) over the result, and resolves the tickets. Every ticket ends up with **Implementation notes** written by the implementer that built it.
+`implement-spec` takes a [spec](https://www.aihero.dev/ai-coding-dictionary/spec) and its [tickets](https://www.aihero.dev/ai-coding-dictionary/ticket) and lands the whole thing in one run. The orchestrating [agent](https://www.aihero.dev/ai-coding-dictionary/agent) hands each ticket to an implementer [subagent](https://www.aihero.dev/ai-coding-dictionary/subagent) working in its own git worktree, has a separate reviewer check it with [code-review](https://aihero.dev/skills-code-review), and merges it into a single **integration branch**. Once every ticket has landed, it reviews the whole branch the same way and resolves the tickets. Every ticket ends up with **Implementation notes** written by the implementer that built it.
 
 It reads the tickets as a **task graph**, not a list. Blocking edges decide what can start, so at any moment there is a **frontier** of tickets whose blockers have all landed, and every ticket on the frontier runs at once. That is the difference from working the tickets one by one. The graph's shape sets the pace, not the tickets' order on the tracker.
 
@@ -29,17 +29,26 @@ Everything lands on one branch. Each implementer:
 2. builds its ticket with [tdd](https://aihero.dev/skills-tdd), red-green one slice at a time,
 3. merges the integration branch tip into its own branch before reporting done, so landing it is a fast-forward.
 
-Work lands only if its ticket has complete Implementation notes. Without them the ticket isn't finished, and it goes back to its implementer. Work from an implementer that stopped to report a problem isn't merged either: it waits on its own branch.
+Work lands only if its ticket has complete Implementation notes and has been through its own review. Without the notes the ticket isn't finished, and it goes back to its implementer. Work from an implementer that stopped to report a problem isn't merged either: it waits on its own branch.
 
 The tracker decides whether a pull request exists at all. If your tracker closes work through PRs, or you ask for one, the skill opens a draft PR after the first merge. Once every ticket has landed, it rewrites the PR body, comments the code review's reports on the PR and marks it ready, and the tickets stay open until the PR merges. The merge won't close them if they are local markdown files or the PR targets a branch other than the default, so the final report lists the ones you need to close yourself. Otherwise the run stops on the integration branch with every ticket resolved the way your tracker closes work, which works fully offline against a local markdown tracker.
 
 Implementers talk to the orchestrator through [context pointers](https://www.aihero.dev/ai-coding-dictionary/context-pointer) (the spec, the ticket, shared exploration notes, earlier commits) rather than pasted summaries. This keeps each subagent's prompt small and leaves room in the orchestrator's window for the graph.
 
+## Two rounds of review
+
+| Review | When | What it compares |
+| --- | --- | --- |
+| **Ticket review** | After an implementer reports done, before its work is merged or goes live | That ticket's changes against that ticket |
+| **Final review** | Once every ticket has landed | The whole integration branch against the spec |
+
+A fresh subagent runs the ticket review, never the implementer that wrote the code. The implementer fixes what it finds and adds it to the ticket's notes, then the same reviewer checks those fixes and nothing else. So a mistake is caught before other tickets are built on it. The final review looks for what no single ticket shows, such as two tickets that don't fit together.
+
 ## Implementation notes
 
 An implementer knows why it built a ticket the way it did, and that knowledge disappears when the subagent finishes. The **Implementation notes** keep it on the ticket, with the same contents and timing as the notes [implement](https://aihero.dev/skills-implement) leaves: started before the code, edited in place, and complete before the implementer reports done.
 
-There is one set per ticket: a single comment on a hosted tracker such as GitHub, or an `## Implementation notes` section in a local markdown ticket. A local ticket file is edited on the implementer's own branch, so its notes reach the integration branch when the work merges. It commits its first note straight away, so if it dies, a replacement picks up its branch and its notes. Fixes made after the code review are added to the notes of the tickets they affect, and only then are the tickets resolved. The notes are also the closing explanation, so there is no second write-up.
+There is one set per ticket: a single comment on a hosted tracker such as GitHub, or an `## Implementation notes` section in a local markdown ticket. A local ticket file is edited on the implementer's own branch, so its notes reach the integration branch when the work merges. It commits its first note straight away, so if it dies, a replacement picks up its branch and its notes. Fixes made after either review are added to the notes of the tickets they affect, and only then are the tickets resolved. The notes are also the closing explanation, so there is no second write-up.
 
 ## Stop and ask
 
@@ -75,9 +84,9 @@ No, not any more. One user who liked the in-progress version had exactly this co
 
 **Its review and fix loop ran for hours, or kept "fixing" tickets that hadn't been built yet.**
 
-Both happen when `code-review` runs anywhere other than the one point the skill gives it. It compares the code against the whole spec, so it only makes sense once every ticket has landed. If it runs mid-run, every unbuilt ticket reads as a failure. The agent then builds that ticket, and that triggers another review. The exception is a run with tickets waiting for your answer: it reviews what it could finish, tells the reviewers which tickets are missing, and reviews the rest once you have answered.
+Both happen when `code-review` compares the code against the whole spec before every ticket has landed. Each unbuilt ticket then reads as a failure, the agent builds it, and that triggers another review. The ticket reviews avoid this by using the ticket alone as the spec, and by checking the fixes once instead of reviewing again. A run with tickets waiting for your answer reviews what it could finish, tells the reviewers which tickets are missing, and reviews the rest once you have answered.
 
-At the end, the skill runs `code-review` once and sends every finding to one fix subagent, but it doesn't yet say when to stop after that fix. One user reported a five-ticket feature where "the review and fix loop took roughly four hours". If you see a second broad review start, tell it to run focused checks for the fixed findings and stop. Expect that first review to find real problems. The run's output is a draft that the review completes, not something to ship on its own.
+For the final review, the skill runs `code-review` once and sends every finding to one fix subagent, but it doesn't yet say when to stop after that fix. One user reported a five-ticket feature where "the review and fix loop took roughly four hours". If you see a second broad review start, tell it to run focused checks for the fixed findings and stop. Expect it to find real problems even though each ticket was reviewed. The run's output is a draft that the final review completes, not something to ship on its own.
 
 **Does it drive tdd like implement does?**
 
@@ -104,7 +113,8 @@ A worktree holds only what git tracks. Tests that read gitignored fixtures, loca
 - Several implementers are running at once whenever the graph allows, not one after another.
 - A ticket starts as soon as its last blocker lands on the integration branch, not when the whole run ends.
 - Every ticket's trace shows `tdd` running, with a failing test before the code.
-- Each ticket has Implementation notes before its work is merged, and any fix made after the review is added to them.
+- Each ticket has Implementation notes before its work is merged, and any fix made after a review is added to them.
+- Every ticket was reviewed by a subagent that didn't build it, before its work was merged, and the whole branch was reviewed once at the end.
 - Merges into the integration branch are fast-forwards, not conflict resolutions.
 - A ticket that is wrong comes back to you as a question with options, while unrelated tickets still finish.
 - The run ends on one branch, with a PR only if your tracker wanted one. Every ticket is resolved, dropped by you, waiting on a question it asked you, or open until the PR merges.
@@ -117,4 +127,4 @@ A worktree holds only what git tracks. Tests that read gitignored fixtures, loca
 grill-with-docs → to-spec → to-tickets → implement-spec → retro
 ```
 
-Its neighbours are [to-tickets](https://aihero.dev/skills-to-tickets), which declares the blocking edges it reads as a task graph, and [code-review](https://aihero.dev/skills-code-review), which it runs over the integration branch before closing out. [ask-matt](https://aihero.dev/skills-ask-matt) is the router over the whole set when you are not sure which flow you are in.
+Its neighbours are [to-tickets](https://aihero.dev/skills-to-tickets), which declares the blocking edges it reads as a task graph, and [code-review](https://aihero.dev/skills-code-review), which it runs on each ticket before merging it, and over the integration branch before closing out. [ask-matt](https://aihero.dev/skills-ask-matt) is the router over the whole set when you are not sure which flow you are in.
