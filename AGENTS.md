@@ -38,7 +38,7 @@ Canonical names, unchanged, plus `done`. See `docs/agents/triage-labels.md`. Iss
 
 ### Practice project
 
-To try a change to `/implement` or `/implement-spec` in a real run, use the throwaway repo built by `scripts/practice-project/`. See [its README](./scripts/practice-project/README.md).
+To try a change to `/implement` or `/implement-spec` in a real run, use the throwaway repo built by `scripts/practice-project/`. See [its README](./scripts/practice-project/README.md). Before merging a change to how they, `/code-review` or `/tdd` behave, compare it with the version before it, using [the benchmark](./scripts/practice-project/BENCHMARK.md).
 
 ### Domain docs
 
